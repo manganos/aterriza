@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Aterriza — your landing kit for Madrid. A free, offline tool for newcomers who don't speak Spanish: a personalized 90-day admin plan, ready-to-say phrases, and a decoder for the Spanish paperwork maze.">
+<title>Aterriza — your landing kit for Madrid</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛬</text></svg>">
+<style>
+  :root{
+    --ink:#22201c; --ink-2:#5a554c; --paper:#f7f2e9; --card:#fffdf8;
+    --line:#e2d9c8; --terra:#c0562f; --terra-d:#8f3f22; --gold:#d89a2e;
+    --teal:#2c4550; --teal-d:#1d3038; --green:#3f7d4e; --red:#a63d3d;
+    --shadow:0 1px 3px rgba(34,32,28,.08), 0 6px 18px rgba(34,32,28,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:52rem;margin:0 auto;padding:1.1rem 1rem 3rem}
+
+  header{padding:1.4rem 1rem 1rem;background:linear-gradient(120deg,#2c4550 0%,#1d3038 100%);color:#fff}
+  .hwrap{max-width:52rem;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.7rem}
+  .logo{width:2.6rem;height:2.6rem;border-radius:9px;background:linear-gradient(135deg,var(--gold),var(--terra));display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;box-shadow:var(--shadow)}
+  h1{font-size:1.55rem;margin:0;letter-spacing:.02em}
+  .tag{margin:.15rem 0 0;font-size:.88rem;opacity:.94;max-width:34rem}
+  .vbar{font-size:.75rem;opacity:.72;margin-top:.2rem;letter-spacing:.3px}
+  .src{font-size:.78rem;opacity:.85;line-height:1.5;text-align:right;max-width:18rem}
+  .src a{color:#ffd9a8}
+
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:.35rem;flex-wrap:wrap;background:var(--paper);border-bottom:1px solid var(--line);padding:.55rem 1rem}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:600 .86rem/1 "Segoe UI",sans-serif;padding:.55rem .9rem;border-radius:999px;cursor:pointer;transition:all .15s}
+  .tab:hover{border-color:var(--terra);color:var(--terra-d)}
+  .tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+  section.tabpan{display:none}
+  section.tabpan.on{display:block}
+  h2{font-size:1.5rem;margin:1.6rem 0 .3rem;letter-spacing:.01em}
+  .lede{color:var(--ink-2);margin:.1rem 0 1.3rem;max-width:44rem;font-size:.95rem}
+
+  .q{margin:1.4rem 0}
+  .ql{font-weight:700;margin-bottom:.5rem;font-size:.95rem}
+  .opts{display:flex;gap:.6rem;flex-wrap:wrap}
+  .opt{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:.55rem .8rem;cursor:pointer;text-align:left;min-width:13rem;transition:all .15s}
+  .opt b{display:block;font-size:.9rem}
+  .opt small{display:block;color:var(--ink-2);font-size:.76rem;line-height:1.4;margin-top:.15rem}
+  .opt:hover{border-color:var(--terra)}
+  .opt.on{border-color:var(--terra);background:#fdf0e6;box-shadow:0 0 0 1px var(--terra) inset}
+  .opt.on b{color:var(--terra-d)}
+
+  .btn{font:600 .9rem/1 "Segoe UI",sans-serif;border-radius:10px;padding:.7rem 1.1rem;cursor:pointer;border:1.5px solid transparent;transition:all .15s}
+  .btn.main{background:var(--terra);color:#fff}
+  .btn.main:hover{background:var(--terra-d)}
+  .btn.main:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:var(--teal);color:var(--teal-d)}
+  .hint{color:var(--ink-2);font-size:.82rem;margin-top:.9rem}
+
+  .planhead{display:none;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin:1.2rem 0;box-shadow:var(--shadow)}
+  .planhead.show{display:flex}
+  .pmatch{font-size:1rem;font-weight:700}
+  .psteps{color:var(--ink-2);font-size:.8rem;margin-top:.15rem}
+  .pbar{flex:1 1 12rem;height:.55rem;background:#e8e0d0;border-radius:999px;overflow:hidden;min-width:8rem}
+  .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--terra));transition:width .4s ease}
+  .pcount{font-variant-numeric:tabular-nums;font-weight:700;font-size:.85rem}
+
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.9rem}
+  .step{display:flex;gap:.9rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;box-shadow:var(--shadow)}
+  .snum{flex-shrink:0;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .step.done{background:#f3f7ee;border-color:#c9ddc0;opacity:.92}
+  .step.done .snum{background:var(--green)}
+  .sbody{flex:1;min-width:0}
+  .shead{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+  .shead h3{margin:0;font-size:1.05rem}
+  .shead .skw{font-size:.72rem;color:var(--ink-2);background:#efe8da;padding:.15rem .5rem;border-radius:999px}
+  .swhy{margin:.4rem 0 0;color:var(--ink-2);font-size:.88rem}
+  .sneeds{margin:.6rem 0 0;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px;color:var(--teal-d)}
+  .sdocs{margin:.25rem 0 0;padding-left:1.1rem}
+  .sdocs li{margin:.15rem 0;font-size:.9rem}
+  .slinks{margin:.55rem 0 0;display:flex;gap:.55rem;flex-wrap:wrap}
+  .slinks a{font-size:.8rem;font-weight:600;color:var(--terra-d);text-decoration:none;border-bottom:1px solid transparent}
+  .slinks a:hover{border-bottom-color:var(--terra)}
+  .sgotcha{margin:.7rem 0 0;font-size:.84rem;background:#fdf0e6;border-left:3px solid var(--terra);padding:.45rem .65rem;border-radius:0 8px 8px 0}
+  .sgotcha b{color:var(--terra-d)}
+  .sphrase{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.7rem 0 0}
+  .sphrase .es{font-weight:700;font-style:italic}
+  .sphrase .en{color:var(--ink-2);font-size:.82rem}
+  button.say{border:1px solid var(--line);background:#fff;color:var(--teal-d);border-radius:999px;font:600 .8rem/1 "Segoe UI",sans-serif;padding:.4rem .8rem;cursor:pointer;flex-shrink:0}
+  button.say:hover{border-color:var(--teal);background:var(--teal);color:#fff}
+
+  .chips{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 1.2rem}
+  .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink-2);font:600 .82rem/1 "Segoe UI",sans-serif;padding:.45rem .8rem;border-radius:999px;cursor:pointer}
+  .chip:hover{border-color:var(--teal);color:var(--teal-d)}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+  .phcard{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;margin:.5rem 0;box-shadow:var(--shadow)}
+  .phcard .es{font-weight:700;font-size:1.02rem;flex:1}
+  .phcard .pr{color:var(--ink-2);font-size:.78rem;font-style:italic;flex:1;min-width:8rem}
+  .phcard .en{color:var(--ink-2);font-size:.82rem;flex:1;min-width:8rem}
+  .pact{display:flex;gap:.35rem}
+  .pact button{width:2.1rem;height:2.1rem;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:1rem;line-height:1}
+  .pact button:hover{border-color:var(--teal)}
+  .pact button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+
+  .pocket{background:#fdf0e6;border:1px dashed var(--terra);border-radius:12px;padding:.8rem 1rem;margin:0 0 1.4rem;display:none}
+  .pocket.show{display:block}
+  .pocket h4{margin:0 0 .4rem;font-size:.95rem;color:var(--terra-d)}
+  .pkitem{display:flex;justify-content:space-between;gap:.6rem;padding:.35rem 0;border-top:1px dashed #e6c9a6;align-items:center}
+  .pkitem .pes{font-weight:700;font-style:italic}
+  .pkitem .pen{flex:1;color:var(--ink-2);font-size:.8rem}
+  .pkitem button{background:none;border:none;cursor:pointer;color:var(--terra);font-size:1.05rem;line-height:1}
+
+  .decgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:.8rem;margin-top:1rem}
+  .deccard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.85rem .95rem;box-shadow:var(--shadow)}
+  .deccard h4{margin:0;font-size:.98rem}
+  .dctag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;background:#efe8da;color:var(--terra-d);border-radius:999px;padding:.12rem .5rem;margin:.45rem 0 .3rem}
+  .deccard p{margin:0;font-size:.85rem;color:var(--ink-2)}
+  .deccard p b{color:var(--ink)}
+  .deccard .cgotcha{display:block;margin-top:.45rem;font-size:.78rem;color:var(--red)}
+  #dec-search{margin:.4rem 0 .5rem;padding:.55rem .8rem;border:1.5px solid var(--line);border-radius:10px;font:16px/1 "Segoe UI",sans-serif;width:100%;max-width:22rem;background:var(--card)}
+  #dec-search:focus{outline:none;border-color:var(--teal)}
+
+  .helpcard{display:flex;gap:.9rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin:.55rem 0;box-shadow:var(--shadow)}
+  .hnum{flex-shrink:0;font-size:1.5rem;font-weight:800;color:var(--teal-d);letter-spacing:.5px;min-width:4.4rem;font-variant-numeric:tabular-nums}
+  .hwhat b{display:block}
+  .hwhat span{color:var(--ink-2);font-size:.85rem}
+  .callout{background:linear-gradient(120deg,#fdf0e6,#fff7ec);border:1px solid var(--gold);border-radius:12px;padding:.95rem 1.1rem;margin:1.4rem 0}
+  .callout h4{margin:0 0 .3rem;color:var(--terra-d);font-size:1rem}
+  .callout p{margin:.3rem 0;font-size:.9rem}
+  .callout a{color:var(--terra-d);font-weight:600}
+  .callout.teal{background:#eef4f5;border-color:#9fb8c0}
+  .callout.teal h4{color:var(--teal-d)}
+
+  footer{background:#efe9dc;border-top:1px solid var(--line);margin-top:2.5rem;padding:1.2rem 0 2rem;font-size:.82rem;color:var(--ink-2)}
+  footer .wrap{padding-bottom:0}
+  footer p{margin:.35rem 0}
+  footer b{color:var(--ink)}
+
+  @media (max-width:640px){
+    h1{font-size:1.3rem}
+    .src{text-align:left;max-width:none}
+    .step{flex-direction:column}
+    .snum{align-self:flex-start}
+    .phcard{flex-wrap:wrap}
+    .phcard .es{flex-basis:100%}
+    .hnum{min-width:auto}
+  }
+  @media print{
+    body *{visibility:hidden}
+    #tab-plan,#tab-plan *{visibility:visible}
+    #tab-plan{position:absolute;inset:0 auto auto 0;width:100%}
+    nav.tabs,.src,#wizard,a,.pact,.sphrase button,.btn{display:none!important}
+    .step{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🛬</div>
+      <div>
+        <h1>Aterriza</h1>
+        <div class="tag">Your landing kit for Madrid — plans, phrases and paperwork, decoded. No Spanish needed to get started.</div>
+        <div class="vbar">free · works offline · nothing leaves your browser</div>
+      </div>
+    </div>
+    <div class="src">Verified against <a href="https://www.madrid.es" target="_blank" rel="noopener">madrid.es</a>, <a href="https://extranjeros.inclusion.gob.es" target="_blank" rel="noopener">inclusion.gob.es</a> and <a href="https://www.comunidad.madrid/servicios/salud" target="_blank" rel="noopener">comunidad.madrid</a>. Details change — confirm on the official sites before acting.</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="Main sections">
+  <button class="tab on" data-tab="plan">🗺️ Your plan</button>
+  <button class="tab" data-tab="phrases">🗣️ Say this</button>
+  <button class="tab" data-tab="decoder">📂 Paperwork 101</button>
+  <button class="tab" data-tab="help">🆘 Help &amp; numbers</button>
+</nav>
+
+<main class="wrap">
+  <section id="tab-plan" class="tabpan on" aria-labelledby="t-plan">
+  <h2 id="t-plan">Your 90-day landing plan</h2>
+  <p class="lede">Answer three questions. Get an ordered, checkable to-do list for your first ~90 days in Madrid — with the exact documents, official booking links and the Spanish sentence you'll need at each counter. Progress saves automatically.</p>
+
+  <div class="wizard" id="wizard">
+    <div class="q">
+      <div class="ql">1 · Your nationality</div>
+      <div class="opts" id="q-nat"></div>
+    </div>
+    <div class="q">
+      <div class="ql">2 · Your situation in Madrid</div>
+      <div class="opts" id="q-sit"></div>
+    </div>
+    <div class="q">
+      <div class="ql">3 · Your housing</div>
+      <div class="opts" id="q-hou"></div>
+    </div>
+    <button class="btn main" id="make-plan" disabled>Build my plan →</button>
+    <div class="hint">Skips nothing you don't need — non-EU? It adds the TIE. Working? It adds Social Security.</div>
+  </div>
+
+  <div id="plan-out">
+    <div class="planhead" id="plan-head">
+      <div>
+        <div class="pmatch">✓ Plan for <b id="plan-profile"></b></div>
+        <div class="psteps" id="plan-sub"></div>
+      </div>
+      <div class="pbar" title="Progress"><i id="plan-bar"></i></div>
+      <div class="pcount"><span id="plan-done">0</span> / <span id="plan-total">0</span> done</div>
+      <button class="btn ghost" id="print-plan">Print / save PDF</button>
+      <button class="btn ghost" id="reset-plan">Change profile</button>
+    </div>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+  <section id="tab-phrases" class="tabpan">
+  <h2>Say this</h2>
+  <p class="lede">Tap the 🔊 on any card and your browser reads it aloud in Spanish. Star phrases you need today — they collect in your pocket list on top. Pronunciations are rough, but close enough to be understood.</p>
+  <div class="pocket" id="pocket">
+    <h4>🎒 Pocket list — your phrases for today</h4>
+    <div id="pocket-items"></div>
+  </div>
+  <div class="chips" id="cat-chips"></div>
+  <div id="phrase-list"></div>
+</section>
+
+<section id="tab-decoder" class="tabpan">
+  <h2>Paperwork 101</h2>
+  <p class="lede">The Spanish admin alphabet: what each acronym, form and stamp is, whether it applies to you, and the trap that gets people sent home from the counter.</p>
+  <input id="dec-search" type="search" placeholder="Search forms, acr&#243;nimos… (e.g. EX-18, TIE, volante)">
+  <div class="decgrid" id="decoder-grid"></div>
+</section>
+  <section id="tab-help" class="tabpan">
+  <h2>Help &amp; numbers</h2>
+  <p class="lede">Save these. When in doubt, dial. All services below work from a Spanish phone or a SIM-free phone on any network in the EU.</p>
+  <div id="help-list"></div>
+
+  <div class="callout teal">
+    <h4>🗣️ Your biggest insurance policy: the free interpreter</h4>
+    <p>Madrid's public health service (<b>Servicio de Teletraducción Sanitaria</b>) offers a <b>free, 24/7 telephone interpreter in 65 languages</b> at every primary-care centre. You don't book it — you ask for it: <i>“Necesito un intérprete, por favor.”</i> The staff call the line and a live interpreter joins your appointment in your language.</p>
+    <p><a href="https://www.comunidad.madrid/servicios/salud" target="_blank" rel="noopener">See it on comunidad.madrid →</a></p>
+  </div>
+
+  <div class="callout">
+    <h4>🌙 Night pharmacies (farmacia de guardia)</h4>
+    <p>Every night and every Sunday, a rotation of pharmacies stays open. The current “guardia” is shown on the <b>green cross sign on each pharmacy door</b> and in local news/the phone. Ask: <i>“¿Hay alguna farmacia de guardia cerca?”</i></p>
+  </div>
+
+  <div class="callout">
+    <h4>🛂 Lost passport or residence documents</h4>
+    <p>File a police report (<i>denuncia</i>) — the report is your proof for reissuing — then contact <b>your consulate</b> for emergency travel documents. Keep scans of your passport and TIE in your email so you always have copies.</p>
+  </div>
+
+  <div class="callout">
+    <h4>Strange number? Say this first</h4>
+    <p>“Perdone, no hablo bien español. ¿Habla inglés?” — <i>(per-DOH-neh, noh AH-bloh bee-EHN es-pah-NYOL. ¿AH-blah een-GLEHS?)</i> — “Sorry, I don't speak Spanish well. Do you speak English?” It opens more doors in Madrid than any other sentence.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Aterriza</b> — from <i>aterrizar</i>, “to land”. A free, volunteer-built tool for Madrid's newcomers.</p>
+    <p>Not legal or migration advice. Forms, fees and links change; you are responsible for checking official sources before acting. Your data (profile, progress, pocket phrases) lives only in this browser via <code>localStorage</code> — nothing is uploaded.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var LSK={p:"aterriza_profile",t:"aterriza_tab",d:"aterriza_done",pk:"aterriza_pocket"};
+function load(k,f){try{var v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* ---- text to speech ---- */
+var esVoice=null;
+function pickVoice(){
+  if(!("speechSynthesis" in window))return;
+  var vs=speechSynthesis.getVoices();
+  esVoice=null;
+  for(var i=0;i<vs.length;i++){
+    var v=vs[i];
+    if(v.lang && v.lang.toLowerCase().indexOf("es")===0){esVoice=v;break}
+  }
+}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function spk(text){
+  if(!("speechSynthesis" in window)){window.alert("Your browser can't read aloud here. Use the pronunciation instead.");return}
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang="es-ES";
+  if(esVoice)u.voice=esVoice;
+  u.rate=0.85;
+  speechSynthesis.speak(u);
+}
+
+/* ---- wizard options ---- */
+var NAT=[
+  {v:"eu",t:"EU / EEA / Switzerland",s:"No visa needed to live or work."},
+  {v:"non-eu",t:"Non-EU",s:"You arrived with a visa (work, study, family...)."}
+];
+var SIT=[
+  {v:"work",t:"Working / job offer",s:"Employer registers you with Social Security; health card via work."},
+  {v:"study",t:"Studying",s:"Visa or certificate already confirms it; need health cover."},
+  {v:"family",t:"Family of an EU citizen",s:"Living with an EU/EEA/CH person who works or has funds."},
+  {v:"retire",t:"Retired / not working",s:"Living on savings or pension; health via S1 or private insurance."}
+];
+var HOU=[
+  {v:"own",t:"I rent or own my place",s:"Lease or escritura — easiest for the padrón."},
+  {v:"guest",t:"Staying with someone",s:"Need a letter from the host + their ID."}
+];
+
+/* ---- the 90-day steps (branch on profile) ---- */
+function padronStep(){return {
+  key:"padron",title:"Padrón — register your address",kw:"Ayuntamiento",
+  why:"Madrid's master list of who lives where. The certificate (volante) is required for the health card, bank accounts and most other steps — do it first. Free.",
+  what:["Passport or national ID","Rental contract (contrato de alquiler) — or, staying with someone: a signed letter of permission from the owner + their ID","Your NIE if you already have it (helps, not required)"],
+  links:[{t:"Book cita previa at the city hall (Línea Madrid)",u:"https://cita.madrid.es/citaprevia/"},{t:"Madrid city · empadronamiento info",u:"https://www.madrid.es/empadronamiento"}],
+  gotcha:"Madrid requires an appointment — walk-ins are usually rejected. Get the printed volante the same day and keep it safe: you will be asked for it again and again.",
+  ph:"pad_h1"}}
+function natStep(p){
+  if(p.nat==="non-eu")return {
+    key:"nie",title:"TIE — your residence card",kw:"Extranjería",
+    why:"The TIE (Tarjeta de Identidad de Extranjero) is the physical card that proves your residence. Apply within 1 month of entering Spain.",
+    what:["Passport with the visa sticker","Modelo EX-17 form","Modelo 790-012 fee receipt (Tasa 790-012, around 10–16 EUR) — pay at any bank BEFORE the appointment","Appointment confirmation (cita previa)"],
+    links:[{t:"Book cita previa de extranjería",u:"https://sede.administracionespublicas.gob.es/icpplus/"},{t:"Ministry forms (EX-17, 790-012)",u:"https://extranjeros.inclusion.gob.es/"}],
+    gotcha:"The Tasa must be paid before your appointment or you will be turned away. Do not miss the 1-month window — a late application can sink the whole process.",
+    ph:"ext_2"};
+  return {
+    key:"nie",title:"EU registration certificate",kw:"Extranjería",
+    why:"Your official proof of residence as an EU/EEA/CH citizen — it carries your NIE number. Free.",
+    what:["Valid passport or national ID","Modelo EX-18 form","Proof of funds (income or savings) + health cover","Photo (in Madrid offices they usually take it digitally)"],
+    links:[{t:"Book cita previa",u:"https://sede.administracionespublicas.gob.es/icpplus/"},{t:"Ministry forms (EX-18)",u:"https://extranjeros.inclusion.gob.es/"}],
+    gotcha:"It is free — anyone charging you is scamming you. You have 3 months from arrival. Keep the white certificate: your NIE number lives on it forever.",
+    ph:"ext_1"}}
+function socialStep(){return {
+  key:"social",title:"Alta in Social Security",kw:"Seguridad Social",
+  why:"Your employer registers you ('da de alta') so work counts toward pension, sick leave and public health. Usually the company files it — verify it.",
+  what:["NIE + passport","Your start date and contract details (your employer files Modelo TA.1)"],
+  links:[{t:"Social Security portal",u:"https://sede.seg-social.gob.es/"}],
+  gotcha:"Check your first payslip for the alta date. If it is late, work-based healthcare does not start until it is fixed.",
+  ph:null}}
+function sipStep(){return {
+  key:"sip",title:"Health card — tarjeta sanitaria (SIP)",kw:"Salud",
+  why:"Free access to Madrid's public health system — including the free 24/7 interpreter service for people who do not speak Spanish.",
+  what:["Padrón certificate (volante)","NIE","Working: Social Security alta number · Not working: EU S1 certificate from your home health system, or a private insurance policy"],
+  links:[{t:"SERMAS — tarjeta sanitaria",u:"https://www.comunidad.madrid/servicios/salud/tarjeta-sanitaria"}],
+  gotcha:"With the card you can ask any health centre for a live phone interpreter — 65 languages, free, all hours. Just say: Necesito un intérprete, por favor.",
+  ph:"med_2"}}
+function bankStep(){return {
+  key:"bank",title:"Bank account",kw:"Banca",
+  why:"Rent, salary and bills need a Spanish IBAN. Non-residents can open a non-resident account (cuenta de no residente).",
+  what:["Passport","NIE","Empadronamiento certificate (now usually required)","Contract or proof of activity (helps)"],
+  links:[{t:"Example fee-light, English-friendly banking",u:"https://en.openbank.es/"}],
+  gotcha:"Banks love monthly fees — ask '¿Cuáles son las comisiones?' twice. Neobanks (Revolut, N26, Openbank, MyInvestor) are fee-light and English-speaking.",
+  ph:"bank_1"}}
+function claveStep(){return {
+  key:"clave",title:"Cl@ve — digital ID for government sites",kw:"Digital",
+  why:"Tax, social security, the transport discount and police reports increasingly work only online. Cl@ve is your digital signature.",
+  what:["NIE/TIE","A phone (for SMS) or the Cl@ve PIN app","(optional) Spanish mobile number"],
+  links:[{t:"Cl@ve portal",u:"https://clave.gob.es/"}],
+  gotcha:"Start with Cl@ve PIN (instant, via app); upgrade to Cl@ve permanente when you must sign documents. The FNMT digital certificate needs an in-person validation visit — fine to postpone.",
+  ph:null}}
+function abonoStep(){return {
+  key:"abono",title:"Transport pass — abono",kw:"Transporte",
+  why:"Unlimited metro, bus and Cercanías. The 30-day abono pays for itself by mid-month; under-26s get the cheap abono joven.",
+  what:["NIE or passport","A passport photo (for the personalised card)","Bank card to pay"],
+  links:[{t:"CRTM — transport card",u:"https://www.crtm.es/"}],
+  gotcha:"Buy and top up instantly at any metro machine with a generic card, but the personalised card with your photo and discounts is arranged via CRTM or online with Cl@ve. Under-26: ask for abono joven.",
+  ph:null}}
+function stepsFor(p){
+  var st=[padronStep(),natStep(p)];
+  if(p.sit==="work")st.push(socialStep());
+  st.push(sipStep(),bankStep(),claveStep(),abonoStep());
+  return st;
+}
+
+/* ---- phrasebook (es, en, pronunciation) ---- */
+var CATS=[
+  {id:"all",t:"All"},
+  {id:"pad",t:"Padrón & city hall"},
+  {id:"ext",t:"Extranjería & police"},
+  {id:"med",t:"Doctor & health"},
+  {id:"phar",t:"Pharmacy"},
+  {id:"bank",t:"Bank"},
+  {id:"home",t:"Housing"},
+  {id:"shop",t:"Cafés & errands"},
+  {id:"em",t:"Emergencies"}
+];
+var PHRASES=[
+ ["pad_h1","pad","He venido a empadronarme.","I've come to register on the padrón.","eh beh-NEE-doh ah em-pah-droh-NAR-meh"],
+ ["pad_h2","pad","Vivo en esta dirección.","I live at this address.","BEE-boh en ES-tah dee-rek-see-YON"],
+ ["pad_h3","pad","¿Me puede dar el volante de empadronamiento?","Can I get the certificate of registration?","meh PWEH-deh dahr ehl boh-LAHN-teh deh em-pah-droh-nah-MYEN-toh"],
+ ["pad_h4","pad","Me quedo en casa de un amigo.","I'm staying at a friend's place.","meh KEH-doh en KAH-sah deh oon ah-MEE-goh"],
+ ["ext_1","ext","Tengo cita para el certificado de ciudadano de la Unión.","I have an appointment for the EU citizen certificate.","TEN-goh SEE-tah pah-rah ehl ser-tee-fee-KAH-doh deh seeoo-dah-DAH-noh deh lah oo-nee-YON"],
+ ["ext_2","ext","Necesito solicitar la TIE.","I need to apply for the TIE.","neh-seh-SEE-toh soh-lee-see-TAHR lah TEH"],
+ ["ext_3","ext","La tasa, ¿dónde se paga?","Where do I pay the fee?","lah TAH-sah, DON-deh seh PAH-gah"],
+ ["ext_4","ext","Mi visado caduca pronto.","My visa expires soon.","mee bee-SAH-doh kah-DOO-kah PROHN-toh"],
+ ["med_1","med","Quisiera solicitar la tarjeta sanitaria.","I'd like to apply for the health card.","kee-see-EH-rah soh-lee-see-TAHR lah tar-HEH-tah sah-nee-TAH-ree-ah"],
+ ["med_2","med","No hablo bien español. ¿Podemos pedir un intérprete?","I don't speak Spanish well. Could we have an interpreter?","noh AH-bloh bee-EHN es-pah-NYOL. PWEH-deh-mohs peh-DEER oon een-TER-preh-teh"],
+ ["med_3","med","Me duele aquí. Me encuentro mal.","It hurts here. I feel unwell.","meh DWEH-leh ah-KEE. meh en-KWEN-troh mahl"],
+ ["med_4","med","Necesito pedir cita con el médico.","I need a doctor's appointment.","neh-seh-SEE-toh peh-DEER SEE-tah kohn ehl MEH-dee-koh"],
+ ["phar_1","phar","Tengo una receta de mi médico.","I have a prescription from my doctor.","TEN-goh OO-nah reh-SEH-tah deh MEE meh-DEE-koh"],
+ ["phar_2","phar","¿Tienen algo para el resfriado o el dolor?","Do you have something for a cold or for pain?","TYEH-nehn AHL-goh pah-rah ehl res-free-AH-doh oh ehl doh-LOHR"],
+ ["phar_3","phar","¿Hay una farmacia de guardia cerca?","Is there a night pharmacy nearby?","AY OO-nah fahr-MAH-see-ah deh gwahr-DEE-ah SER-kah"],
+ ["phar_4","phar","¿Cuál es el genérico?","Which one is the generic?","kwahl ehs ehl heh-NEH-ree-koh"],
+ ["bank_1","bank","Quiero abrir una cuenta bancaria.","I want to open a bank account.","KYEH-roh ah-BREER OO-nah KWEN-tah bahn-KAH-ree-ah"],
+ ["bank_2","bank","Soy no residente con NIE.","I'm a non-resident with an NIE.","soy noh-reh-see-DEN-teh kohn nee-EH"],
+ ["bank_3","bank","¿Puedo tener la cuenta en inglés?","Can I have the account in English?","PWEH-doh teh-NEHR lah KWEN-tah ehn een-GLEHS"],
+ ["bank_4","bank","¿Cuáles son las comisiones mensuales?","What are the monthly fees?","KWAH-lehs sohn lahs koh-mee-sYOH-nes men-SWAH-lehs"],
+ ["home_1","home","Quisiera firmar el contrato de alquiler.","I'd like to sign the rental contract.","kee-see-EH-rah feer-MAHR ehl kohn-TRAH-toh deh ahl-kee-LEHR"],
+ ["home_2","home","La fianza, ¿se devuelve?","Is the deposit refundable?","lah fee-AN-thah, seh deh-BWEL-beh"],
+ ["home_3","home","Hay una fuga de agua en el baño.","There's a water leak in the bathroom.","ay OO-nah FOO-gah deh AH-gwah ehn ehl BAH-nyoh"],
+ ["home_4","home","¿Me lo puede poner por escrito?","Can you put it in writing?","meh loh PWEH-deh poh-NEHR pohr ehs-KREE-toh"],
+ ["shop_1","shop","Sin lactosa, sin gluten, por favor.","Without lactose, without gluten, please.","seen lak-TOH-sah, seen GLOO-ten, pohr fah-BOHR"],
+ ["shop_2","shop","¿Se puede pagar con tarjeta?","Can I pay by card?","seh PWEH-deh pah-GAHR kohn tar-HEH-tah"],
+ ["shop_3","shop","Para llevar, por favor.","Takeaway, please.","PAH-rah yeh-VAHR, pohr fah-BOHR"],
+ ["shop_4","shop","¿Dónde está el metro o la parada de autobús?","Where is the metro or the bus stop?","DON-deh es-TAH ehl MEH-troh oh lah pah-RAH-dah deh ou-toh-BOOS"],
+ ["em_1","em","¡Es una emergencia! ¡Llame a una ambulancia!","It's an emergency! Call an ambulance!","ehs OO-nah eh-mer-HEN-see-ah! YAH-meh ah OO-nah ahm-boo-LAHN-see-ah!"],
+ ["em_2","em","He perdido mi pasaporte.","I've lost my passport.","eh pehr-DEE-doh mee pah-sah-POR-teh"],
+ ["em_3","em","Me han robado. Llame a la policía.","I've been robbed. Call the police.","meh ahn roh-BAH-doh. YAH-meh ah lah poh-lee-SEE-ah"],
+ ["em_4","em","Necesito poner una denuncia.","I need to file a police report.","neh-seh-SEE-toh poh-NEHR OO-nah deh-NOON-see-ah"]
+];
+function phrase(id){
+  for(var i=0;i<PHRASES.length;i++)if(PHRASES[i][0]===id)return PHRASES[i];
+  return null;
+}
+
+/* ---- decoder cards ---- */
+var DECODERS=[
+ ["Padrón / empadronamiento","municipal","The town-hall register of who lives at each address. Compulsory for everyone living in Spain; free and endless once done.","Becomes the master key: health card, bank, transport discount, many online forms."],
+ ["Volante de empadronamiento","municipal","The printed proof of your padrón registration. Ask for the volante the same day you register.","Guard it — a digital copy in your email saves you a visit every time."],
+ ["NIE","id","Número de Identidad de Extranjero — your Spanish foreigner's ID number, valid for life even if cards change.","EU citizens get it via the registration certificate; non-EU via their visa/TIE process."],
+ ["TIE","id","Tarjeta de Identidad de Extranjero — the physical residence card for non-EU residents.","Applied within 1 month of entry (EX-17 + Tasa 790-012) with cita previa. EU citizens do not need it."],
+ ["EX-15","form","Form to request an NIE when you have no other residence procedure (e.g. buying property without relocating).","A classic for investors — the Tasa trick (pay before the appointment) catches everyone."],
+ ["EX-17","form","The TIE application form for non-EU residents.","Fills online at the ministry portal; printed and signed for your cita previa."],
+ ["EX-18","form","The EU/EEA/CH citizen registration certificate form.","Free. Beware 'welcome agencies' charging hundreds of euros for something you can do yourself."],
+ ["Modelo 790-012","fee","The Tasa (fee) form for NIE/TIE procedures — roughly 10–16 EUR, paid at any bank.","Pay BEFORE the appointment; the stamped receipt must go with your application."],
+ ["Cita previa","appointment","The obligatory advance appointment for almost every Madrid office (city hall, extranjería, bank HQ).","Walk-ins are rejected. Book on madrid.es or the extranjería portal; slots often appear early morning."],
+ ["SIP / Tarjeta sanitaria","health","Your Madrid public-health card (SIP number).","Working? Via Social Security alta. Not working? Via S1 certificate or private insurance. Free interpreter included."],
+ ["Seguridad Social alta","work","Registration of a worker with the welfare system (TA.1) — pensions, sick leave, healthcare.","The company usually files it before day one; verify the date on your first payslip."],
+ ["Cl@ve","digital","The state's digital identity: PIN (instant), permanente, or certificado digital (FNMT).","Set up Cl@ve PIN first — tax, transport and social security forms increasingly exist only online."],
+ ["Abono transporte","transport","CRTM's transport card: 10-ride tickets or the unlimited 30-day pass (abono joven for under-26).","A generic card works at machines; photo card with discounts needs CRTM or Cl@ve."],
+ ["S1","health","The EU form proving you have health cover in another member state, which entitles you to Spanish state healthcare.","Request it from your home health system before leaving; carry it to your health centre."],
+ ["Modelo TA.1","work","The Social Security form your employer signs to register you ('alta') — and to unregister you ('baja').","Ask for a copy; it is your proof of work-based health cover."]
+];
+var HELP=[
+ ["112","All emergencies (medical, fire, police). Free, works across the EU, answerable in English."],
+ ["010","Madrid city information line — padrón, permits, municipal services. Call centre is Spanish, but stays polite."],
+ ["091","Policía Nacional — crime reports, passports, residence paperwork."],
+ ["092","Policía Municipal — street problems, noise, lost property, minor incidents."],
+ ["024","Suicidal-behaviour line, 24h, free and confidential (Spanish-speaking)."],
+ ["016","Violence-against-women helpline, 24h, multilingual, leaves no trace on the phone bill."]
+];
+/* ---------- tabs ---------- */
+function initTabs(){
+  $$("#tabs .tab").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=b.getAttribute("data-tab");
+      $$("#tabs .tab").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on");
+      $$(".tabpan").forEach(function(x){x.classList.remove("on")});
+      var sec=document.getElementById("tab-"+t);
+      if(sec)sec.classList.add("on");
+      save(LSK.t,t);
+    });
+  });
+}
+
+/* ---------- wizard ---------- */
+var prof={nat:null,sit:null,hou:null};
+function labelOf(list,v){for(var i=0;i<list.length;i++)if(list[i].v===v)return list[i].t;return v}
+function profLabel(p){return labelOf(NAT,p.nat)+" · "+labelOf(SIT,p.sit)+" · "+labelOf(HOU,p.hou)}
+function updateMake(){$("#make-plan").disabled=!(prof.nat&&prof.sit&&prof.hou)}
+function renderWizard(){
+  function fill(id,list){
+    var box=document.getElementById(id);box.innerHTML="";
+    list.forEach(function(o){
+      var b=document.createElement("button");
+      b.className="opt";b.type="button";b.setAttribute("data-v",o.v);
+      b.innerHTML="<b>"+o.t+"</b><small>"+o.s+"</small>";
+      b.addEventListener("click",function(){
+        box.querySelectorAll(".opt").forEach(function(x){x.classList.remove("on")});
+        b.classList.add("on");
+        var g=id==="q-nat"?"nat":(id==="q-sit"?"sit":"hou");
+        prof[g]=o.v;
+        updateMake();
+      });
+      box.appendChild(b);
+    });
+  }
+  fill("q-nat",NAT);fill("q-sit",SIT);fill("q-hou",HOU);
+  $("#make-plan").addEventListener("click",function(){save(LSK.p,prof);showPlan()});
+  $("#reset-plan").addEventListener("click",function(){
+    localStorage.removeItem(LSK.p);localStorage.removeItem(LSK.d);
+    window.location.reload();
+  });
+  $("#print-plan").addEventListener("click",function(){window.print()});
+}
+function showPlan(){
+  $("#wizard").style.display="none";
+  $("#plan-head").classList.add("show");
+  renderPlan();
+}
+
+/* ---------- plan progress (localStorage) ---------- */
+var done={keys:[]};
+function loadDone(){done=load(LSK.d,{keys:[]});if(!done.keys)done.keys=[]}
+function isDone(k){return done.keys.indexOf(k)>=0}
+function toggleDone(k){var i=done.keys.indexOf(k);if(i>=0)done.keys.splice(i,1);else done.keys.push(k);save(LSK.d,done)}
+function renderPlan(){
+  var p=load(LSK.p,null);if(!p)return;
+  var steps=stepsFor(p);loadDone();
+  $("#plan-profile").textContent=profLabel(p);
+  $("#plan-sub").textContent=steps.length+" steps · most start online, finish in person";
+  $("#plan-total").textContent=steps.length;
+  var box=$("#steps");box.innerHTML="";
+  var dn=0;
+  steps.forEach(function(s,i){
+    if(isDone(s.key))dn++;
+    var li=document.createElement("li");
+    li.className="step"+(isDone(s.key)?" done":"");
+    var ph=phrase(s.ph);
+    var html="<button type=\"button\" class=\"snum\" title=\"Mark done\" data-key=\""+s.key+"\">"+(i+1)+"</button>";
+    html+="<div class=\"sbody\"><div class=\"shead\"><h3>"+s.title+"</h3><span class=\"skw\">"+s.kw+"</span></div>";
+    html+="<p class=\"swhy\">"+s.why+"</p>";
+    html+="<div class=\"sneeds\">What you need</div><ul class=\"sdocs\">";
+    s.what.forEach(function(w){html+="<li>"+w+"</li>"});
+    html+="</ul>";
+    if(s.links&&s.links.length){
+      html+="<div class=\"slinks\">";
+      s.links.forEach(function(l){html+="<a href=\""+l.u+"\" target=\"_blank\" rel=\"noopener\">"+l.t+" ↗</a>"});
+      html+="</div>";
+    }
+    html+="<div class=\"sgotcha\"><b>Watch out · </b>"+s.gotcha+"</div>";
+    if(ph){
+      html+="<div class=\"sphrase\"><span class=\"es\">"+ph[2]+"</span><span class=\"en\">("+ph[3]+")</span><button type=\"button\" class=\"say\" data-word=\""+ph[2]+"\">🔊 Say it</button></div>";
+    }
+    html+="</div>";
+    li.innerHTML=html;
+    box.appendChild(li);
+  });
+  updateProgress(steps.length,dn);
+  box.querySelectorAll(".snum").forEach(function(b){
+    b.addEventListener("click",function(){toggleDone(b.getAttribute("data-key"));renderPlan()});
+  });
+  box.querySelectorAll(".say").forEach(function(b){
+    b.addEventListener("click",function(){spk(b.getAttribute("data-word"))});
+  });
+}
+function updateProgress(total,dn){
+  $("#plan-done").textContent=dn;
+  $("#plan-bar").style.width=(total?Math.round(dn/total*100):0)+"%";
+}
+
+/* ---------- phrasebook + pocket ---------- */
+var pocket=load(LSK.pk,[]);
+var curCat="all";
+function togglePocket(id){
+  var i=pocket.indexOf(id);
+  if(i>=0)pocket.splice(i,1);else pocket.push(id);
+  save(LSK.pk,pocket);
+  renderPhrases();renderPocket();
+}
+function renderPhrases(){
+  var chips=$("#cat-chips");chips.innerHTML="";
+  CATS.forEach(function(c){
+    var b=document.createElement("button");b.type="button";b.className="chip"+(c.id===curCat?" on":"");
+    b.textContent=c.t;
+    b.addEventListener("click",function(){curCat=c.id;renderPhrases()});
+    chips.appendChild(b);
+  });
+  var box=$("#phrase-list");box.innerHTML="";
+  PHRASES.forEach(function(p){
+    if(curCat!=="all"&&p[1]!==curCat)return;
+    var pinned=pocket.indexOf(p[0])>=0;
+    var card=document.createElement("div");card.className="phcard";
+    card.innerHTML="<div class=\"es\">"+p[2]+"</div><div class=\"pr\">("+p[4]+")</div><div class=\"en\">"+p[3]+"</div><div class=\"pact\"><button type=\"button\" class=\"say\" data-word=\""+p[2]+"\" title=\"Hear it\">🔊</button><button type=\"button\" class=\"pin\" data-id=\""+p[0]+"\" title=\"Add to pocket list\">"+(pinned?"★":"☆")+"</button></div>";
+    box.appendChild(card);
+  });
+  box.querySelectorAll(".say").forEach(function(b){b.addEventListener("click",function(){spk(b.getAttribute("data-word"))})});
+  box.querySelectorAll(".pin").forEach(function(b){b.addEventListener("click",function(){togglePocket(b.getAttribute("data-id"))})});
+}
+function renderPocket(){
+  var box=$("#pocket"),items=$("#pocket-items");
+  items.innerHTML="";
+  if(!pocket.length){box.classList.remove("show");return}
+  box.classList.add("show");
+  pocket.forEach(function(id){
+    var p=phrase(id);if(!p)return;
+    var d=document.createElement("div");d.className="pkitem";
+    d.innerHTML="<span class=\"pes\">"+p[2]+"</span><span class=\"pen\">("+p[3]+")</span><button type=\"button\" class=\"sayp\" data-word=\""+p[2]+"\" title=\"Hear it\">🔊</button><button type=\"button\" class=\"rem\" data-id=\""+id+"\" title=\"Remove\">✕</button>";
+    items.appendChild(d);
+  });
+  items.querySelectorAll(".sayp").forEach(function(b){b.addEventListener("click",function(){spk(b.getAttribute("data-word"))})});
+  items.querySelectorAll(".rem").forEach(function(b){b.addEventListener("click",function(){togglePocket(b.getAttribute("data-id"))})});
+}
+
+/* ---------- decoder + help ---------- */
+function renderDec(){
+  var q=($("#dec-search").value||"").toLowerCase();
+  var grid=$("#decoder-grid");grid.innerHTML="";
+  DECODERS.forEach(function(d){
+    if(q&&(d[0]+" "+d[1]+" "+d[2]+" "+(d[3]||"")).toLowerCase().indexOf(q)<0)return;
+    var c=document.createElement("div");c.className="deccard";
+    c.innerHTML="<h4>"+d[0]+"</h4><span class=\"dctag\">"+d[1]+"</span><p>"+d[2]+"</p><span class=\"cgotcha\">⚠ "+(d[3]||"")+"</span>";
+    grid.appendChild(c);
+  });
+}
+function renderHelp(){
+  var box=$("#help-list");box.innerHTML="";
+  HELP.forEach(function(h){
+    var d=document.createElement("div");d.className="helpcard";
+    d.innerHTML="<div class=\"hnum\">"+h[0]+"</div><div class=\"hwhat\"><span>"+h[1]+"</span></div>";
+    box.appendChild(d);
+  });
+}
+
+/* ---------- boot ---------- */
+function init(){
+  initTabs();
+  renderWizard();
+  renderPhrases();
+  renderPocket();
+  renderDec();
+  renderHelp();
+  $("#dec-search").addEventListener("input",renderDec);
+  var p=load(LSK.p,null);
+  if(p){prof=p;showPlan()}
+  var t=load(LSK.t,"plan");
+  $$("#tabs .tab").forEach(function(b){
+    if(b.getAttribute("data-tab")===t)b.click();
+  });
+}
+init();
+</script>
+</body>
+</html>
